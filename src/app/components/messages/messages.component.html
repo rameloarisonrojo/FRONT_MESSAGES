@@ -1,0 +1,61 @@
+<h2>Messages</h2>
+
+<input [(ngModel)]="searchText" (ngModelChange)="onSearchTextChange($event)" placeholder="Rechercher par texte ..." />
+<input [(ngModel)]="searchId" placeholder="Rechercher par ID ..." type="number" />
+<input [(ngModel)]="newText" placeholder="Nouveau message" />
+<button (click)="addMessage()">Ajouter</button>
+<button (click)="deleteAllMessages()" *ngIf="messages.length > 0">Tout supprimer</button>
+<p *ngIf="errorMessage" style="color: red;"> {{ errorMessage }} </p>
+<p *ngIf="loading">Chargement des messages ...</p>
+
+<div>
+    <label for="">Trier par : </label>
+        <select [(ngModel)]="sortKey">
+            <option value="id">ID</option>
+            <option value="text">Texte</option>
+        </select>
+
+        <select [(ngModel)]="sortOrder">
+            <option value="asc">Croissant</option>
+            <option value="desc">Décroissant</option>
+        </select>
+</div>
+
+<div class="filters">
+    <button (click)="filter = 'all'" [class.active]="filter === 'all'">Tous</button>
+    <button (click)="filter = 'not-done'" [class.active]="filter === 'not-done'">Non terminées</button>
+    <button (click)="filter = 'done'" [class.active]="filter === 'done'">Terminées</button>
+</div>
+
+<p>
+    {{ totalMessages }} messages
+    (dont {{ totalDone }} terminées,
+    {{ totalNotDone }} non terminées),
+    {{ visibleCount }} affichés actuellement
+</p>
+
+<ul>
+    <li *ngFor="let message of filteredMessages">
+        <div *ngIf="editingId === message.id; else normalView">
+            <input [(ngModel)]="editingText" />
+            <button (click)="confirmUpdate(message.id)">Valider</button>
+            <button (click)="editingId = null">Annuler</button>
+        </div>
+
+        <ng-template #normalView>
+            <input type="checkbox"
+             [(ngModel)]="message.done"
+             (ngModelChange)="toggleDone(message)"
+            />
+            <span [ngClass]="{ 'done': message.done }">{{ message.text }}</span>
+            <button (click)="startEditing(message)">Modifier</button>
+            <button (click)="deleteMessage(message.id)">Supprimer</button>
+        </ng-template>
+    </li>
+</ul>
+
+<div class="pagination">
+    <button (click)="currentPage = currentPage - 1" [disabled]="currentPage === 1 ">Précédent</button>
+    <span> {{ currentPage }} / {{ totalPages }} </span>
+    <button (click)="currentPage = currentPage + 1" [disabled]="currentPage === totalPages">Suivant</button>
+</div>
